@@ -473,6 +473,43 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
   const nowPlaying = trayOpen && data.playing?.documentId === page?.documentId ? data.playing : null;
   const playing = useMemo(() => playingIds(foundAll, found, nowPlaying), [foundAll, found, nowPlaying]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [browserProxy, setBrowserProxy] = useState<string | null>(null);
+  const [proxyBusy, setProxyBusy] = useState(false);
+  const [proxyWarningOpen, setProxyWarningOpen] = useState(false);
+  const [proxyError, setProxyError] = useState<string | null>(null);
+  const connectBrowserProxy = async () => {
+    if (proxyBusy) return;
+    setProxyBusy(true);
+    setProxyError(null);
+    try {
+      const result = await maglevEngine.browserProxyConnect();
+      if (result.ok && result.connected && result.proxy) {
+        setBrowserProxy(result.proxy);
+      } else {
+        setBrowserProxy(null);
+        setProxyError(result.debugMessage || result.code || 'No working free proxy was found. Browsing remains direct.');
+      }
+    } catch {
+      setBrowserProxy(null);
+      setProxyError('Could not connect a free proxy. Browsing remains direct.');
+    } finally {
+      setProxyBusy(false);
+    }
+  };
+  const disconnectBrowserProxy = async () => {
+    if (proxyBusy) return;
+    setProxyBusy(true);
+    setProxyError(null);
+    try {
+      const result = await maglevEngine.browserProxyDisconnect();
+      if (result.ok) setBrowserProxy(null);
+      else setProxyError(result.debugMessage || result.code || 'Could not disconnect the browser proxy.');
+    } catch {
+      setProxyError('Could not disconnect the browser proxy.');
+    } finally {
+      setProxyBusy(false);
+    }
+  };
   const bookmarks = useBookmarks();
   const [bookmarkEditOpen, setBookmarkEditOpen] = useState(false);
   /** The page just saved, while its folder is being chosen (the tab may have moved on). */
@@ -2339,6 +2376,15 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
       <PopupCard prompt={prompt} onAllowOnce={popupOpen} onBlock={popupBlock} onAlwaysAllow={popupAlways} onDismiss={popupDismiss} />
 
       <Sheet visible={menuOpen} onClose={() => setMenuOpen(false)} title={hasPage ? historyCopy.menuTitlePage : historyCopy.menuTitleBlank} hideTitle>
+        <ListRow
+          icon="shield"
+          title={proxyBusy ? 'Browser proxy: Connecting…' : browserProxy ? 'Browser proxy: Connected' : 'Browser proxy: Off'}
+          subtitle={proxyError ?? (browserProxy ? `Free public proxy ${browserProxy}. Tap to disconnect.` : 'Optional free public proxy for browser pages only. Tap to connect.')}
+          onPress={() => {
+            if (browserProxy) void disconnectBrowserProxy();
+            else setProxyWarningOpen(true);
+          }}
+        />
         <IconActionRow
           actions={[
             // Back is not here: the phone's own Back already goes back in the page. Found sits at the right end, so the list is
@@ -2557,6 +2603,21 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         }
       />
 
+      <Dialog
+        visible={proxyWarningOpen}
+        onClose={() => setProxyWarningOpen(false)}
+        title="Use a free public proxy?"
+        actions={
+          <ButtonPair>
+            <Button label="Connect" variant="primary" fullWidth onPress={() => { setProxyWarningOpen(false); void connectBrowserProxy(); }} />
+            <Button label="Cancel" variant="secondary" fullWidth onPress={() => setProxyWarningOpen(false)} />
+          </ButtonPair>
+        }
+      >
+        <Text style={styles.dialogBody}>
+          Free proxies are run by unknown operators. They may log the websites you visit and can read or change unencrypted HTTP traffic. HTTPS certificate checks stay enabled, but a proxy is not a VPN and does not guarantee anonymity. Only browser WebView traffic is routed; Debrid-Link and downloads stay direct. The proxy is off until you tap Connect.
+        </Text>
+      </Dialog>
       <Dialog
         visible={clearSiteOpen}
         onClose={() => setClearSiteOpen(false)}
