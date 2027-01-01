@@ -2,7 +2,7 @@ name: Build Maglev DL APK
 
 on:
   push:
-    branches: [feature/debridlink-provider]
+    branches: [feature/debridlink-provider, feature/browser-only-proxy]
   pull_request:
     branches: [dl-ci-base]
   workflow_dispatch:
