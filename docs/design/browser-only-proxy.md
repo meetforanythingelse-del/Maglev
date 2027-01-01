@@ -18,7 +18,7 @@ The existing browser remains the browser. The existing magnet-link interception 
 
 ## Scope boundaries
 
-- Browser WebView traffic only. Do not add Android VPNService, VPN permission, or change system proxy settings.
+- Android WebView traffic only. AndroidX ProxyController is process-wide and therefore affects every WebView in this app while enabled, not just the visible tab. It does not affect native sockets, OkHttp engine requests, Debrid-Link API calls, or other apps. Do not add Android VPNService, VPN permission, or change system proxy settings.
 - Do not route Debrid-Link API calls, torrent/debrid jobs, native downloads, or other app networking through this proxy.
 - Do not intercept or rewrite magnet URIs. A tapped magnet continues through the existing browser magnet handler to the Add Torrent flow.
 - Proxy selection is explicit per session; no automatic connection on app launch or browser open.
