@@ -1135,6 +1135,9 @@ class MaglevEngineModule : Module() {
 
     /** The browser view. */
     private fun ModuleDefinitionBuilder.browserViewFunctions() {
+        // User-tapped proxy controls; these affect Android WebView traffic only, never engine networking.
+        AsyncFunction("browserProxyConnect") { promise: Promise -> io(promise) { com.maglev.engine.browser.BrowserProxy.connect() } }
+        AsyncFunction("browserProxyDisconnect") { promise: Promise -> io(promise) { com.maglev.engine.browser.BrowserProxy.disconnect() } }
         View(MaglevBrowserView::class) {
             Events("onPage", "onFound", "onPlayingMedia", "onBlockedCount", "onHttpAuth", "onPasswordFill", "onPasswordCharge", "onDownloadRequest", "onMagnet", "onRefused", "onCrashed", "onPageNote",
                 "onNewWindow", "onPopupRequest", "onPopupBlocked", "onLongPress", "onFindResult", "onMediaHit",
