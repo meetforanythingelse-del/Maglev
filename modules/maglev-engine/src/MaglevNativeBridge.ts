@@ -1365,6 +1365,15 @@ export class MaglevEngineBridge implements MaglevEngineApi {
     return this.subtitleCall('unzipSubtitles', base64);
   }
 
+  /** Explicitly connect a free proxy for Android WebView traffic only. */
+  public browserProxyConnect(): Promise<{ ok: boolean; connected?: boolean; proxy?: string; code?: string; debugMessage?: string }> {
+    return this.callNative('browserProxyConnect');
+  }
+  /** Clear the Android WebView proxy override and return to direct browsing. */
+  public browserProxyDisconnect(): Promise<{ ok: boolean; connected?: boolean; code?: string; debugMessage?: string }> {
+    return this.callNative('browserProxyDisconnect');
+  }
+
   public async getInstallSource(): Promise<InstallSource> {
     const res = await this.updateCall<Partial<InstallSource> & { ok?: boolean }>('getInstallSource');
     if (res && res.ok !== false) {
