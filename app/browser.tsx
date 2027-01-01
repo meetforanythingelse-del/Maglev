@@ -2379,7 +2379,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         <ListRow
           icon="shield"
           title={proxyBusy ? 'Browser proxy: Connecting…' : browserProxy ? 'Browser proxy: Connected' : 'Browser proxy: Off'}
-          subtitle={proxyError ?? (browserProxy ? `Free public proxy ${browserProxy}. Tap to disconnect.` : 'Optional free public proxy for browser pages only. Tap to connect.')}
+          subtitle={proxyError ?? (browserProxy ? `Free public proxy ${browserProxy}. Tap to disconnect.` : 'Optional free public proxy for Maglev WebView pages. Tap to connect.')}
           onPress={() => {
             if (browserProxy) void disconnectBrowserProxy();
             else setProxyWarningOpen(true);
@@ -2615,7 +2615,7 @@ function BrowserScreen({ inTab = false }: { inTab?: boolean }) {
         }
       >
         <Text style={styles.dialogBody}>
-          Free proxies are run by unknown operators. They may log the websites you visit and can read or change unencrypted HTTP traffic. HTTPS certificate checks stay enabled, but a proxy is not a VPN and does not guarantee anonymity. Only browser WebView traffic is routed; Debrid-Link and downloads stay direct. The proxy is off until you tap Connect.
+          Free proxies are run by unknown operators. They may log the websites you visit and can read or change unencrypted HTTP traffic. HTTPS certificate checks stay enabled, but a proxy is not a VPN and does not guarantee anonymity. All WebView page traffic inside Maglev DL is routed while connected; Debrid-Link API calls and native downloads stay direct. The proxy is off until you tap Connect.
         </Text>
       </Dialog>
       <Dialog
