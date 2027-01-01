@@ -56,7 +56,7 @@ object BrowserProxy {
                 mapOf("ok" to false, "code" to "APPLY_FAILED", "message" to "Android could not apply this proxy to the browser.")
             }
         }
-        mapOf("ok" to false, "code" to "NO_WORKING_PROXY", "message" to "No working free proxy was found. Browsing is still direct.")
+        return mapOf("ok" to false, "code" to "NO_WORKING_PROXY", "message" to "No working free proxy was found. Browsing is still direct.")
     }
 
     fun disconnect(): Map<String, Any?> {
