@@ -64,7 +64,9 @@ object BrowserProxy {
     fun disconnect(): Map<String, Any?> {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return mapOf("ok" to true, "connected" to false)
         return try {
-            ProxyController.getInstance().clearProxyOverride(executor) { active = null }
+            val done = java.util.concurrent.CountDownLatch(1)
+            ProxyController.getInstance().clearProxyOverride(executor) { active = null; done.countDown() }
+            if (!done.await(10, TimeUnit.SECONDS)) throw IllegalStateException("Timed out clearing WebView proxy")
             mapOf("ok" to true, "connected" to false)
         } catch (t: Throwable) {
             Log.w(TAG, "proxy clear failed: ${t.javaClass.simpleName}")
