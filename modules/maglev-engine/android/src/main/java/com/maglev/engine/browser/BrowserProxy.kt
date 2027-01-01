@@ -1,7 +1,5 @@
 package com.maglev.engine.browser
 
-import android.net.ProxyInfo
-import android.os.Build
 import android.util.Log
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
@@ -75,11 +73,9 @@ object BrowserProxy {
     }
 
     private fun apply(host: String, port: Int) {
-        val config = ProxyConfig.Builder().addProxyRule("$host:$port", ProxyConfig.MATCH_HTTP).build()
+        val config = ProxyConfig.Builder().addProxyRule("$host:$port").build()
         val done = java.util.concurrent.CountDownLatch(1)
-        var failure: Throwable? = null
         ProxyController.getInstance().setProxyOverride(config, executor) { done.countDown() }
         if (!done.await(10, TimeUnit.SECONDS)) throw IllegalStateException("Timed out applying WebView proxy")
-        failure?.let { throw it }
     }
 }
